@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self' https://api.spotify.com https://accounts.spotify.com; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://api.spotify.com https://accounts.spotify.com;" />
+  <meta http-equiv="X-Content-Security-Policy"
+    content="default-src 'self' https://api.spotify.com https://accounts.spotify.com; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://api.spotify.com https://accounts.spotify.com;" />
+  <title>Music Player</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.7.0/fonts/remixicon.css" rel="stylesheet" />
+</head>
+
+<body>
+  <!-- Main App Section -->
+  <section id="musicPlayer">
+    <div class="player-container">
+      <!-- Song Info (Left Side, Rotated -90 degrees) -->
+      <div class="song-info">
+        <div class="artist-name" id="artistName">wave to earth</div>
+        <div class="song-name" id="songName">annie</div>
+      </div>
+
+      <!-- Vinyl Record -->
+      <div class="vinyl-container">
+        <div class="vinyl" id="vinyl">
+          <div class="vinyl-center">
+            <img id="albumCover" src="https://via.placeholder.com/200" alt="Album Cover" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Tonearm -->
+      <div class="tonearm">
+        <div class="tonearm-bar"></div>
+        <div class="tonearm-head"></div>
+      </div>
+    </div>
+
+    <!-- Control Buttons (Bottom Left) -->
+    <div class="player-controls">
+      <button class="control-btn control-btn-large" id="close">
+        <i class="ri-close-line"></i>
+      </button>
+      <button class="control-btn control-btn-small" id="minimize">
+        <i class="ri-subtract-line"></i>
+      </button>
+    </div>
+
+    <!-- Decorative Buttons (Top Left) -->
+    <div class="decorative-controls">
+      <button class="control-btn control-btn-small decorative-btn" id="decorative1">
+        <i class="ri-circle-fill"></i>
+      </button>
+      <button class="control-btn control-btn-small decorative-btn" id="decorative2">
+        <i class="ri-circle-fill"></i>
+      </button>
+    </div>
+  </section>
+
+  <!-- Load color extractor utility first (needs to be available for renderer.js) -->
+  <script src="utils/colorExtractor.js"></script>
+  <script src="renderer.js"></script>
+</body>
+
+</html>

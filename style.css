@@ -1,0 +1,332 @@
+/* Reset & basics */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Neue Plak", sans-serif;
+  background: #d4d4d4;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(0, 0, 0, 0.05) 1px, transparent 0);
+  background-size: 20px 20px;
+  height: 100vh;
+  overflow: hidden;
+  border: 3px solid black;
+  /* Smooth transition when background colors change */
+  transition: background 0.8s ease, background-image 0.8s ease;
+  position: relative;
+}
+
+/* Grain filter overlay */
+body::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  /* opacity: 0.7; */
+  /* Increased opacity for stronger grain effect */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+  /* Changed to multiply for stronger, darker grain */
+}
+
+/* Main Music Player */
+#musicPlayer {
+  /* height: 100vh;
+  width: 100vw; */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  -webkit-app-region: drag;
+}
+
+.player-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Song Info (Left Side, Rotated -90 degrees) */
+.song-info {
+  position: absolute;
+  left: 60px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-90deg);
+  transform-origin: center;
+  display: flex;
+  align-items: center;
+  flex-direction: column-reverse;
+  gap: 8px;
+  z-index: 10;
+  /* For rotated text: max-width controls visual height after rotation */
+  max-width: 180px;
+  width: 180px;
+}
+
+.artist-name,
+.song-name {
+  /* Fixed width that becomes height when rotated -90deg */
+  width: 180px;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+  /* Ensure text doesn't break */
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
+.artist-name {
+  font-size: 10px;
+  font-weight: 400;
+  color: rgb(113, 113, 113);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.song-name {
+  font-size: 12px;
+  font-weight: 400;
+  color: black;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Vinyl Container */
+.vinyl-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 5;
+  margin-top: 1.2rem;
+  /* gap: 50px; */
+}
+
+.vinyl {
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: #2a2a2a;
+  position: relative;
+  /* Default rotation: 10s per rotation (will be overridden by JS based on BPM) */
+  /* BPM-based rotation: animation duration = 60 / bpm seconds */
+  animation: rotate 10s linear infinite;
+  border: 2px solid #000;
+  box-shadow:
+    inset 0 0 30px rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(0, 0, 0, 0.3);
+  transition: box-shadow 0.5s ease, animation-duration 0.3s ease;
+  /* margin-top: 2rem; */
+}
+
+/* Pause animation when not playing */
+.vinyl:not(.playing) {
+  animation-play-state: paused;
+}
+
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vinyl-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: #d4d4d4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #000;
+  box-shadow:
+    inset 0 0 10px rgba(0, 0, 0, 0.2),
+    0 0 5px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+.vinyl-center img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  position: relative;
+  z-index: 1;
+}
+
+/* Tonearm */
+.tonearm {
+  position: absolute;
+  /* right: -30%; */
+  top: 60%;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 200px;
+  z-index: 15;
+}
+
+.tonearm-bar {
+  width: 8px;
+  height: 180px;
+  background: #2a2a2a;
+  border: 1px solid #000;
+  border-radius: 2px;
+  position: relative;
+  transition: background 0.5s ease, border-color 0.5s ease;
+}
+
+.tonearm-head {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 12px;
+  background: #1a1a1a;
+  border: 1px solid #000;
+  border-radius: 2px;
+  transition: background 0.5s ease, border-color 0.5s ease;
+}
+
+/* Player Controls (Bottom Left) */
+.player-controls {
+  position: absolute;
+  bottom: -3%;
+  left: 5%;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  -webkit-app-region: no-drag;
+  z-index: 20;
+}
+
+/* Decorative Controls (Top Left) */
+.decorative-controls {
+  position: absolute;
+  top: 5%;
+  left: 5%;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  -webkit-app-region: no-drag;
+  z-index: 20;
+}
+
+/* Decorative buttons - same styling as small buttons but decorative only */
+/* Always use #2a2a2a color */
+.decorative-btn {
+  cursor: default;
+  background: #2a2a2a !important;
+  color: #d4d4d4 !important;
+  /* Show default cursor since they're decorative */
+}
+
+.control-btn {
+  border: 2px solid #000 !important;
+  background: #2a2a2a;
+  color: #d4d4d4;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease, background 0.3s ease;
+  padding: 0;
+}
+
+.control-btn-large {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+
+}
+
+.control-btn-small {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #d4d4d4;
+  color: #2a2a2a;
+
+}
+
+
+.control-btn i {
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.control-btn-small i {
+  font-size: 10px;
+}
+
+.control-btn:hover {
+  background: var(--hover-bg, #1a1a1a);
+  transform: scale(1.05);
+}
+
+.control-btn-small:hover {
+  background: var(--hover-bg, #b4b4b4);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .vinyl {
+    width: 230px;
+    height: 230px;
+  }
+
+  .vinyl-center {
+    width: 140px;
+    height: 140px;
+  }
+
+  .song-info {
+    left: -8%;
+    max-width: 120px;
+    /* Smaller max-width on mobile */
+    width: 120px;
+  }
+
+  .song-name,
+  .artist-name {
+    width: 120px;
+    max-width: 120px;
+    font-size: 9px;
+    /* Slightly smaller on mobile */
+  }
+
+  .song-name {
+    font-size: 10px;
+    /* Song name slightly larger than artist on mobile */
+  }
+
+  .tonearm {
+    right: 30px;
+    height: 150px;
+  }
+
+  .tonearm-bar {
+    height: 160px;
+  }
+}
